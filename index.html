@@ -48,16 +48,25 @@ async function unlock(){
   if (!pw){ msg.className = ""; msg.textContent = "비밀번호를 입력하십시오."; return; }
   btn.disabled = true; msg.className = ""; msg.textContent = "푸는 중…";
   try {
-    const b = window.WOOIN_BLOB;
+    const b = window.WOOIN_BLOB_ALIAS || window.WOOIN_BLOB;
     const enc = new TextEncoder();
-    const km = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64d(b.salt), iterations:b.iter, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
-    const buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(b.iv), additionalData: enc.encode("wooin-panel-v2")}, key, b64d(b.ct));
+    const raw = pw.trim();
+    const tries = [raw, raw.toLowerCase(), raw.toUpperCase(), raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase()];
+    let buf = null;
+    for (const cand of tries){
+      try{
+        const km = await crypto.subtle.importKey("raw", enc.encode(cand), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64d(b.salt), iterations:b.iter, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+        buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(b.iv), additionalData: enc.encode("wooin-panel-v2")}, key, b64d(b.ct));
+        break;
+      }catch(e2){ buf = null; }
+    }
+    if (!buf) throw new Error("badpw");
     const html = new TextDecoder().decode(buf);
     msg.className = "ok"; msg.textContent = "열었습니다.";
     document.open(); document.write(html); document.close();
   } catch(e){
-    btn.disabled = false; msg.className = ""; msg.textContent = "비밀번호가 맞지 않습니다.";
+    btn.disabled = false; msg.className = ""; msg.textContent = "비밀번호가 맞지 않습니다. 대소문자를 확인해 주세요.";
   }
 }
 document.getElementById("go").addEventListener("click", unlock);
