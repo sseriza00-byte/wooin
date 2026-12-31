@@ -15,6 +15,10 @@
   h1{font-size:19px;margin:0 0 6px;color:var(--navy)}
   p{font-size:13px;color:#5f6b78;margin:0 0 18px;line-height:1.55}
   input{width:100%;font-size:18px;padding:12px 12px;border:2px solid var(--line);border-radius:8px;letter-spacing:1px}
+  .row{display:flex;gap:8px;align-items:stretch}
+  .row input{flex:1;min-width:0}
+  #eye{width:auto;margin-top:0;padding:0 14px;font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:8px;background:#eef3f8;color:var(--navy);cursor:pointer;white-space:nowrap}
+  #eye.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   input:focus{outline:none;border-color:var(--accent)}
   button{width:100%;margin-top:12px;font-size:15px;font-weight:700;padding:12px;border:0;border-radius:8px;background:var(--navy);color:#fff;cursor:pointer}
   button:disabled{opacity:.6;cursor:default}
@@ -27,7 +31,10 @@
 <main class="card">
   <h1>우인산업 판넬 물량 산출</h1>
   <p>비밀번호를 입력하면 열립니다.</p>
-  <input id="pw" type="password" autocomplete="off" autofocus placeholder="비밀번호">
+  <div class="row">
+    <input id="pw" type="password" autocomplete="off" autofocus placeholder="비밀번호">
+    <button id="eye" type="button" aria-label="비밀번호 보기">보기</button>
+  </div>
   <button id="go">열기</button>
   <div id="msg"></div>
   <div class="foot">잠긴 화면입니다. 내용은 비밀번호로만 풀립니다.</div>
@@ -54,6 +61,16 @@ async function unlock(){
   }
 }
 document.getElementById("go").addEventListener("click", unlock);
+(function(){
+  const eye = document.getElementById("eye"), pw = document.getElementById("pw");
+  eye.addEventListener("click", function(){
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    eye.textContent = show ? "숨기기" : "보기";
+    eye.className = show ? "on" : "";
+    pw.focus();
+  });
+})();
 document.getElementById("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") unlock(); });
 </script>
 </body>
