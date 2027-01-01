@@ -1,0 +1,14 @@
+{
+  "name": "우인그룹 올인원 센터",
+  "short_name": "우인 올인원",
+  "description": "상세페이지 자동제작·가격마진·수익률 BEP (휴대폰·태블릿·PC)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "ko",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
